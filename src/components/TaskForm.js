@@ -1,14 +1,16 @@
 import { useState } from "react";
+import { useTaskContext } from "../context/TaskContext";
 
-const TaskForm = ({ setTasks }) => {
+const TaskForm = () => {
   const [title, setTitle] = useState("");
+  const { setTasks } = useTaskContext();
 
   const addTask = () => {
     if (!title.trim()) return;
 
     setTasks(prev => [
       { id: Date.now(), title, completed: false },
-      ...prev,
+      ...prev
     ]);
     setTitle("");
   };
@@ -22,7 +24,9 @@ const TaskForm = ({ setTasks }) => {
         onChange={e => setTitle(e.target.value)}
         className="input-text-style"
       />
-      <button className="btn-style add-task-btn" onClick={addTask}>Add Task</button>
+      <button className="btn-style add-task-btn" onClick={addTask}>
+        Add Task
+      </button>
     </div>
   );
 };

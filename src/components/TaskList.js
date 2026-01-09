@@ -1,14 +1,14 @@
-import TaskItem from "./TaskItem";
 import { useState } from "react";
+import TaskItem from "./TaskItem";
+import { useTaskContext } from "../context/TaskContext";
 
-const TaskList = ({ tasks, setTasks }) => {
+const TaskList = ({ tasks }) => {
+  const { setTasks } = useTaskContext();
   const [dragIndex, setDragIndex] = useState(null);
 
-  const handleDragStart = (index) => {
-    setDragIndex(index);
-  };
+  const handleDragStart = index => setDragIndex(index);
 
-  const handleDrop = (dropIndex) => {
+  const handleDrop = dropIndex => {
     if (dragIndex === null || dragIndex === dropIndex) return;
 
     const updatedTasks = [...tasks];
@@ -30,7 +30,6 @@ const TaskList = ({ tasks, setTasks }) => {
           index={index}
           onDragStart={handleDragStart}
           onDrop={handleDrop}
-          setTasks={setTasks}
         />
       ))}
     </div>

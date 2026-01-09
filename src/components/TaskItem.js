@@ -1,26 +1,28 @@
 import { useState } from "react";
+import { useTaskContext } from "../context/TaskContext";
 
-const TaskItem = ({ task, index, onDragStart, onDrop, setTasks }) => {
+const TaskItem = ({ task, index, onDragStart, onDrop }) => {
+  const { setTasks } = useTaskContext();
   const [edit, setEdit] = useState(false);
   const [title, setTitle] = useState(task.title);
   const [isDragging, setIsDragging] = useState(false);
 
   const toggleStatus = () => {
-    setTasks((prev) =>
-      prev.map((t) =>
+    setTasks(prev =>
+      prev.map(t =>
         t.id === task.id ? { ...t, completed: !t.completed } : t
       )
     );
   };
 
   const deleteTask = () => {
-    setTasks((prev) => prev.filter((t) => t.id !== task.id));
+    setTasks(prev => prev.filter(t => t.id !== task.id));
   };
 
   const saveEdit = () => {
     if (!title.trim()) return;
-    setTasks((prev) =>
-      prev.map((t) => (t.id === task.id ? { ...t, title } : t))
+    setTasks(prev =>
+      prev.map(t => (t.id === task.id ? { ...t, title } : t))
     );
     setEdit(false);
   };
@@ -37,15 +39,13 @@ const TaskItem = ({ task, index, onDragStart, onDrop, setTasks }) => {
         onDragStart(index);
       }}
       onDragEnd={() => setIsDragging(false)}
-      onDragOver={(e) => e.preventDefault()}
+      onDragOver={e => e.preventDefault()}
       onDrop={() => onDrop(index)}
     >
-      {/* Task Title */}
       {edit ? (
         <input
           value={title}
-          type="text"
-          onChange={(e) => setTitle(e.target.value)}
+          onChange={e => setTitle(e.target.value)}
           className="input-text-style"
         />
       ) : (
@@ -54,7 +54,6 @@ const TaskItem = ({ task, index, onDragStart, onDrop, setTasks }) => {
         </div>
       )}
 
-      {/* Status */}
       <div className="task-status">
         Status:
         <span className={task.completed ? "completed" : "pending"}>
@@ -62,12 +61,8 @@ const TaskItem = ({ task, index, onDragStart, onDrop, setTasks }) => {
         </span>
       </div>
 
-      {/* Actions */}
       <div className="task-actions-row">
-        <button
-          onClick={toggleStatus}
-          className="btn-style tertiary-btn-style"
-        >
+        <button onClick={toggleStatus} className="btn-style tertiary-btn-style">
           {task.completed ? "Mark as Pending" : "Mark as Completed"}
         </button>
 
