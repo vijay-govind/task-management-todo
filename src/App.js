@@ -9,28 +9,50 @@ const App = () => {
   const [tasks, setTasks] = useState([]);
   const [filter, setFilter] = useState(0);
   const [searchValue, setSearchValue] = useState("");
-  const [theme, setTheme] = useState(localStorage.getItem("theme") || "light");
+  const [theme, setTheme] = useState("light");
   const filterNames = [
     { id: 0, name: "All" },
     { id: 1, name: "Completed" },
     { id: 2, name: "Pending" },
   ];
+  //chrome://settings/content/siteData -- Disable site data for testing
   // Load tasks from LocalStorage
   useEffect(() => {
-    const savedTasks = JSON.parse(localStorage.getItem("tasks"));
-    if (savedTasks) setTasks(savedTasks);
+    try {
+      const savedTasks = JSON.parse(localStorage.getItem("tasks"));
+      if (savedTasks) setTasks(savedTasks);
+    } catch (error) {
+      console.error("Failed to load tasks from localStorage:", error);
+    }
+  }, []);
+
+  useEffect(() => {
+    try {
+      const getTheme = JSON.parse(localStorage.getItem("theme"));
+      if (getTheme) setTheme(getTheme);
+    } catch (error) {
+      console.error("Failed to load theme from localStorage:", error);
+    }
   }, []);
 
   // Save tasks to LocalStorage
   useEffect(() => {
-    if (tasks.length) {
-      localStorage.setItem("tasks", JSON.stringify(tasks));
+    try {
+      if (tasks.length) {
+        localStorage.setItem("tasks", JSON.stringify(tasks));
+      }
+    } catch (error) {
+      console.error("Failed to save tasks to localStorage:", error);
     }
   }, [tasks, filter]);
 
   useEffect(() => {
-    document.body.setAttribute("data-theme", theme);
-    localStorage.setItem("theme", theme);
+    try {
+      document.body.setAttribute("data-theme", theme);
+      localStorage.setItem("theme", theme);
+    } catch (error) {
+      console.error("Failed to set theme:", error);
+    }
   }, [theme]);
 
   const toggleTheme = () => {
