@@ -1,51 +1,30 @@
 import { useState } from "react";
+import { useDispatch } from "react-redux";
+import {
+  deleteTask,
+  editTask,
+  toggleStatus
+} from "../store/taskSlice";
 
-const TaskItem = ({ task, index, onDragStart, onDrop, setTasks }) => {
+const TaskItem = ({ task, index, onDragStart, onDrop }) => {
+  const dispatch = useDispatch();
   const [edit, setEdit] = useState(false);
   const [title, setTitle] = useState(task.title);
-  const [isDragging, setIsDragging] = useState(false);
-
-  const toggleStatus = () => {
-    setTasks((prev) =>
-      prev.map((t) =>
-        t.id === task.id ? { ...t, completed: !t.completed } : t
-      )
-    );
-  };
-
-  const deleteTask = () => {
-    setTasks((prev) => prev.filter((t) => t.id !== task.id));
-  };
-
-  const saveEdit = () => {
-    if (!title.trim()) return;
-    setTasks((prev) =>
-      prev.map((t) => (t.id === task.id ? { ...t, title } : t))
-    );
-    setEdit(false);
-  };
 
   return (
     <div
-      className={`task-item-card 
-        ${task.completed ? "task-completed-card" : "task-pending-card"}
-        ${isDragging ? "dragging" : ""}
-      `}
       draggable
-      onDragStart={() => {
-        setIsDragging(true);
-        onDragStart(index);
-      }}
-      onDragEnd={() => setIsDragging(false)}
-      onDragOver={(e) => e.preventDefault()}
+      onDragStart={() => onDragStart(index)}
+      onDragOver={e => e.preventDefault()}
       onDrop={() => onDrop(index)}
+      className={`task-item-card ${
+        task.completed ? "task-completed-card" : "task-pending-card"
+      }`}
     >
-      {/* Task Title */}
       {edit ? (
         <input
           value={title}
-          type="text"
-          onChange={(e) => setTitle(e.target.value)}
+          onChange={e => setTitle(e.target.value)}
           className="input-text-style"
         />
       ) : (
@@ -54,7 +33,6 @@ const TaskItem = ({ task, index, onDragStart, onDrop, setTasks }) => {
         </div>
       )}
 
-      {/* Status */}
       <div className="task-status">
         Status:
         <span className={task.completed ? "completed" : "pending"}>
@@ -62,31 +40,37 @@ const TaskItem = ({ task, index, onDragStart, onDrop, setTasks }) => {
         </span>
       </div>
 
-      {/* Actions */}
       <div className="task-actions-row">
         <button
-          onClick={toggleStatus}
           className="btn-style tertiary-btn-style"
+          onClick={() => dispatch(toggleStatus(task.id))}
         >
           {task.completed ? "Mark as Pending" : "Mark as Completed"}
         </button>
 
         <div className="right-actions">
           {edit ? (
-            <button onClick={saveEdit} className="btn-style add-task-btn">
+            <button
+              className="btn-style add-task-btn"
+              onClick={() => {
+                dispatch(editTask({ id: task.id, title }));
+                setEdit(false);
+              }}
+            >
               Save
             </button>
           ) : (
             <button
-              onClick={() => setEdit(true)}
               className="btn-style secondary-btn-style"
+              onClick={() => setEdit(true)}
             >
               Edit
             </button>
           )}
+
           <button
-            onClick={deleteTask}
             className="btn-style danger-btn-style"
+            onClick={() => dispatch(deleteTask(task.id))}
           >
             Delete
           </button>

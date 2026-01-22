@@ -1,23 +1,27 @@
+import { useDispatch, useSelector } from "react-redux";
+import { reorderTasks } from "../store/taskSlice";
 import TaskItem from "./TaskItem";
 import { useState } from "react";
 
-const TaskList = ({ tasks, setTasks }) => {
+const TaskList = ({ tasks }) => {
+  const dispatch = useDispatch();
+  const allTasks = useSelector(state => state.task.tasks);
   const [dragIndex, setDragIndex] = useState(null);
 
-  const handleDragStart = (index) => {
+  const onDragStart = index => {
     setDragIndex(index);
   };
 
-  const handleDrop = (dropIndex) => {
-    if (dragIndex === null || dragIndex === dropIndex) return;
+  const onDrop = dropIndex => {
+    if (dragIndex === null) return;
 
-    const updatedTasks = [...tasks];
-    const draggedItem = updatedTasks[dragIndex];
+    const updated = [...allTasks];
+    const dragged = updated[dragIndex];
 
-    updatedTasks.splice(dragIndex, 1);
-    updatedTasks.splice(dropIndex, 0, draggedItem);
+    updated.splice(dragIndex, 1);
+    updated.splice(dropIndex, 0, dragged);
 
-    setTasks(updatedTasks);
+    dispatch(reorderTasks(updated));
     setDragIndex(null);
   };
 
@@ -28,9 +32,8 @@ const TaskList = ({ tasks, setTasks }) => {
           key={task.id}
           task={task}
           index={index}
-          onDragStart={handleDragStart}
-          onDrop={handleDrop}
-          setTasks={setTasks}
+          onDragStart={onDragStart}
+          onDrop={onDrop}
         />
       ))}
     </div>

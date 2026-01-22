@@ -1,28 +1,35 @@
 import { useState } from "react";
+import { useDispatch } from "react-redux";
+import { addTask } from "../store/taskSlice";
 
-const TaskForm = ({ setTasks }) => {
+const TaskForm = () => {
   const [title, setTitle] = useState("");
+  const dispatch = useDispatch();
 
-  const addTask = () => {
+  const addNewTask = () => {
     if (!title.trim()) return;
 
-    setTasks(prev => [
-      { id: Date.now(), title, completed: false },
-      ...prev,
-    ]);
+    dispatch(
+      addTask({
+        id: Date.now(),
+        title,
+        completed: false
+      })
+    );
     setTitle("");
   };
 
   return (
     <div className="task-form">
       <input
-        type="text"
+        className="input-text-style"
         placeholder="Enter task"
         value={title}
         onChange={e => setTitle(e.target.value)}
-        className="input-text-style"
       />
-      <button className="btn-style add-task-btn" onClick={addTask}>Add Task</button>
+      <button className="btn-style add-task-btn" onClick={addNewTask}>
+        Add Task
+      </button>
     </div>
   );
 };
